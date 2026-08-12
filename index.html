@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ПОРОГ — заказ авто из Кореи, Китая и Японии по цене под ключ</title>
+<meta name="description" content="Каталог авто с азиатских площадок, где цена сразу в рублях под ключ. Утильсбор, пошлина и логистика разложены по графам таможенной декларации.">
+<style>
+/* ══════════════════════════════════════════════════════════════════
+   ПОРОГ — визуальный язык: бланк таможенной декларации
+   Бумага холодная, с зелёно-голубой гильошной сеткой, как у ДТ.
+   Штамп — фиолетовый, цвет личной номерной печати инспектора.
+   Коридоры зелёный и красный — родные термины таможни, не выдуманный светофор.
+   ══════════════════════════════════════════════════════════════════ */
+:root{
+  --bumaga:      #EDF1F0;   /* бумага бланка */
+  --bumaga-list: #F7FAF9;   /* лист поверх бумаги */
+  --setka:       #17564C;   /* гильошная сетка, идёт с прозрачностью */
+  --linia:       #A9BDB8;   /* линовка граф */
+  --linia-tonk:  #C8D6D2;   /* внутренние разделители */
+  --tush:        #12181A;   /* тушь */
+  --tush-blek:   #5A6A6D;   /* выцветшая тушь, подписи граф */
+  --shtamp:      #5A2D82;   /* фиолетовый штамп ЛНП */
+  --zelenyi:     #0E6E45;   /* зелёный коридор */
+  --krasnyi:     #B0231C;   /* красный коридор */
+  --grani:       #8A5A00;   /* на грани порога */
+  --zel-fon:     #E2EFE7;
+  --kras-fon:    #F6E4E2;
+  --gran-fon:    #F5EBD8;
+
+  --f-form: 'Arial Narrow','Roboto Condensed','Liberation Sans Narrow','Helvetica Neue',Arial,sans-serif;
+  --f-data: ui-monospace,'Cascadia Mono',Consolas,'SFMono-Regular',Menlo,monospace;
+  --f-prose:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',sans-serif;
+
+  --sh:  0 1px 0 rgba(18,24,26,.06);
+  --pole: clamp(12px, 3.2vw, 30px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:var(--f-prose);
+  font-size:15px;
+  line-height:1.5;
+  color:var(--tush);
+  background-color:var(--bumaga);
+  background-image:
+    repeating-linear-gradient(63deg,  transparent 0 3px, rgba(23,86,76,.05) 3px 4px),
+    repeating-linear-gradient(-63deg, transparent 0 3px, rgba(23,86,76,.05) 3px 4px);
+}
+/* overflow-x:hidden на body сюда не ставится намеренно: он прячет перелив
+   и от пользователя, и от теста ширин — тот меряет scrollWidth. */
+h1,h2,h3{margin:0;font-weight:700}
+p{margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--shtamp);outline-offset:2px}
+
+/* ── Лист ─────────────────────────────────────────────────────── */
+.list{
+  max-width:1180px;
+  margin:0 auto;
+  background:var(--bumaga-list);
+  border-left:1px solid var(--linia);
+  border-right:1px solid var(--linia);
+  min-height:100vh;
+}
+
+/* ── Графа: базовый кирпич всего бланка ───────────────────────── */
+.grafa{
+  border-bottom:1px solid var(--linia);
+  padding:var(--pole);
+  position:relative;
+}
+.grafa__nomer{
+  position:absolute;
+  top:0; left:0;
+  font-family:var(--f-data);
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.04em;
+  color:var(--bumaga-list);
+  background:var(--tush-blek);
+  padding:2px 7px 3px;
+  line-height:1;
+}
+.grafa__zag{
+  font-family:var(--f-form);
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--tush-blek);
+  margin-bottom:14px;
+  padding-left:34px;
+  min-height:16px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.grafa--tihaya{background:transparent}
+
+/* ── Шапка бланка ─────────────────────────────────────────────── */
+.shapka{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,auto);
+  gap:16px;
+  align-items:end;
+  border-bottom:2px solid var(--tush);
+  padding:calc(var(--pole) * .9) var(--pole);
+}
+.marka{
+  font-family:var(--f-form);
+  font-size:clamp(30px,7vw,46px);
+  font-weight:700;
+  letter-spacing:.26em;
+  text-transform:uppercase;
+  line-height:.95;
+  margin-right:-.26em;
+}
+.marka__pod{
+  font-family:var(--f-data);
+  font-size:11px;
+  letter-spacing:.06em;
+  color:var(--tush-blek);
+  margin-top:8px;
+}
+.blank-id{
+  font-family:var(--f-data);
+  font-size:11px;
+  line-height:1.7;
+  color:var(--tush-blek);
+  text-align:right;
+  white-space:nowrap;
+}
+.blank-id b{color:var(--tush);font-weight:700}
+
+/* ── Штамп ────────────────────────────────────────────────────── */
+.shtamp{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-family:var(--f-form);
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--shtamp);
+  border:2px solid var(--shtamp);
+  box-shadow:inset 0 0 0 1px var(--shtamp);
+  padding:6px 12px;
+  transform:rotate(-4deg);
+  mix-blend-mode:multiply;
+  opacity:.88;
+}
+.shtamp--kras{color:var(--krasnyi);border-color:var(--krasnyi);box-shadow:inset 0 0 0 1px var(--krasnyi)}
+.shtamp--zel {color:var(--zelenyi);border-color:var(--zelenyi);box-shadow:inset 0 0 0 1px var(--zelenyi)}
+
+/* ── Числа ────────────────────────────────────────────────────── */
+.chislo{font-family:var(--f-data);font-variant-numeric:tabular-nums;font-weight:700}
+
+/* ── Подвал ───────────────────────────────────────────────────── */
+.podval{
+  padding:var(--pole);
+  font-size:12px;
+  line-height:1.6;
+  color:var(--tush-blek);
+  border-top:2px solid var(--tush);
+}
+.podval__ogovorka{max-width:70ch}
+.podval__ogovorka b{color:var(--tush)}
+
+/* ── ГРАФА 47 · Порог ─────────────────────────────────────────── */
+/* Переход по фону намеренно не ставится: порог не растёт плавно,
+   он щёлкает, и смена коридора обязана выглядеть так же резко. */
+/* Цвет коридора задаёт JS: он один знает результат расчёта. Значения
+   приходят инлайновыми переменными --tek и --tek-fon, всё остальное
+   наследует их вниз. Одна точка правды вместо трёх правил каскада. */
+.porog{--tek:var(--zelenyi); --tek-fon:var(--zel-fon); background:var(--tek-fon)}
+
+.porog__tezis{
+  font-family:var(--f-form);
+  font-stretch:condensed;
+  font-size:clamp(21px,4.6vw,33px);
+  font-weight:700;
+  line-height:1.12;
+  letter-spacing:.005em;
+  max-width:24ch;
+  margin-bottom:6px;
+}
+.porog__tezis em{font-style:normal;color:var(--tek)}
+
+.porog__verh{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,auto);
+  gap:14px;
+  align-items:start;
+}
+.porog__shtamp{opacity:0;transform:rotate(-4deg) scale(1.5);transition:none}
+.porog__shtamp.vidno{
+  opacity:.88;
+  transform:rotate(-4deg) scale(1);
+  transition:opacity .09s linear, transform .09s cubic-bezier(.2,.9,.3,1);
+}
+
+/* Полоса коридоров */
+.polosa{margin:26px 0 0;position:relative}
+.polosa__shkala{
+  display:flex;
+  justify-content:space-between;
+  font-family:var(--f-data);
+  font-size:10px;
+  color:var(--tush-blek);
+  margin-bottom:5px;
+}
+.polosa__put{position:relative;height:34px}
+.polosa__risk{
+  position:absolute;
+  top:-4px;
+  bottom:-22px;
+  width:0;
+  border-left:2px dashed var(--tush);
+  pointer-events:none;
+}
+.polosa__risk span{
+  position:absolute;
+  top:100%;
+  left:50%;
+  transform:translateX(-50%);
+  font-family:var(--f-data);
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.04em;
+  white-space:nowrap;
+  background:var(--tush);
+  color:var(--bumaga-list);
+  padding:1px 5px;
+  margin-top:2px;
+}
+.polosa input[type=range]{
+  -webkit-appearance:none; appearance:none;
+  width:100%; height:34px; margin:0; background:transparent; cursor:ew-resize;
+  display:block;
+}
+.polosa input[type=range]::-webkit-slider-runnable-track{
+  height:34px; border:1px solid var(--linia);
+  background:linear-gradient(to right,
+    var(--zelenyi) 0 var(--dolya), var(--krasnyi) var(--dolya) 100%);
+}
+.polosa input[type=range]::-moz-range-track{
+  height:34px; border:1px solid var(--linia);
+  background:linear-gradient(to right,
+    var(--zelenyi) 0 var(--dolya), var(--krasnyi) var(--dolya) 100%);
+}
+.polosa input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none; appearance:none;
+  width:14px; height:46px; margin-top:-7px;
+  background:var(--bumaga-list);
+  border:2px solid var(--tush);
+  box-shadow:0 0 0 1px var(--bumaga-list);
+}
+.polosa input[type=range]::-moz-range-thumb{
+  width:14px; height:46px; border-radius:0;
+  background:var(--bumaga-list);
+  border:2px solid var(--tush);
+  box-shadow:0 0 0 1px var(--bumaga-list);
+}
+.polosa__podpisi{
+  display:flex; justify-content:space-between;
+  font-family:var(--f-form);
+  font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--bumaga-list);
+  margin-top:-27px; padding:0 10px;
+  position:relative; pointer-events:none;
+}
+
+/* Итог порога */
+.porog__itog{
+  display:grid;
+  grid-template-columns:minmax(0,auto) minmax(0,1fr);
+  gap:8px 28px;
+  align-items:baseline;
+  margin-top:46px;
+  padding-top:16px;
+  border-top:1px solid var(--linia);
+}
+.porog__ls{
+  font-family:var(--f-data);
+  font-size:clamp(24px,6vw,34px);
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.porog__ls small{display:block;font-size:11px;font-weight:400;color:var(--tush-blek);letter-spacing:.02em}
+.porog__summa{
+  font-family:var(--f-data);
+  /* Одиннадцать моноширинных знаков «3 456 000 ₽» обязаны влезать
+     в 320 px вместе с полями, поэтому коэффициент vw занижен. */
+  font-size:clamp(26px,8vw,60px);
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  line-height:1;
+  color:var(--tek);
+  white-space:nowrap;
+  letter-spacing:-.02em;
+}
+.porog__summa small{
+  display:block;
+  font-family:var(--f-prose);
+  font-size:12px; font-weight:400; letter-spacing:0;
+  color:var(--tush-blek);
+  margin-top:8px;
+  white-space:normal;
+}
+.porog__delta{
+  grid-column:1 / -1;
+  font-size:13px;
+  color:var(--tush);
+  background:var(--bumaga-list);
+  border-left:3px solid var(--krasnyi);
+  padding:9px 12px;
+  margin-top:4px;
+}
+.porog__delta b{font-family:var(--f-data)}
+
+/* ── Поля бланка ──────────────────────────────────────────────── */
+.polya{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:16px 20px}
+.pole{display:flex;flex-direction:column;gap:5px;min-width:0}
+[hidden]{display:none !important}
+.pole__zag{
+  font-family:var(--f-form);
+  font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--tush-blek);
+}
+.pole select,.pole input[type=number],.pole input[type=text]{
+  font-family:var(--f-data);font-size:13px;
+  background:var(--bumaga-list);
+  border:1px solid var(--tush);
+  padding:7px 8px;
+  width:100%;
+  color:var(--tush);
+  border-radius:0;
+}
+.pole__znach{font-family:var(--f-data);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.pole input[type=range]{
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:20px;margin:0;background:transparent;cursor:ew-resize;display:block;
+}
+.pole input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--linia);border:1px solid var(--tush)}
+.pole input[type=range]::-moz-range-track{height:6px;background:var(--linia);border:1px solid var(--tush)}
+.pole input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:12px;height:20px;margin-top:-8px;
+  background:var(--tush);border:0}
+.pole input[type=range]::-moz-range-thumb{width:12px;height:20px;border-radius:0;background:var(--tush);border:0}
+
+/* ── Каталог ──────────────────────────────────────────────────── */
+.svodka{
+  font-family:var(--f-data);font-size:12px;color:var(--tush-blek);
+  margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--linia-tonk);
+}
+.svodka b{color:var(--tush)}
+
+.lenta{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.lot{
+  border:1px solid var(--linia);
+  background:var(--bumaga-list);
+  display:flex;flex-direction:column;
+  min-width:0;
+}
+.lot__verh{
+  display:grid;grid-template-columns:minmax(0,86px) minmax(0,1fr);
+  gap:12px;padding:12px;align-items:start;
+}
+.lot__risunok{width:100%;height:auto;display:block;color:var(--linia)}
+.lot__id{
+  font-family:var(--f-data);font-size:10px;color:var(--tush-blek);
+  letter-spacing:.05em;margin-bottom:3px;
+}
+.lot__imya{font-family:var(--f-form);font-stretch:condensed;font-size:17px;font-weight:700;line-height:1.15}
+.lot__tth{font-family:var(--f-data);font-size:11px;color:var(--tush-blek);margin-top:5px;line-height:1.5}
+.lot__koridor{
+  display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;
+  font-size:11px;padding:6px 12px;border-top:1px solid var(--linia-tonk);
+}
+.lot__koridor b{font-family:var(--f-form);font-size:10px;letter-spacing:.13em;text-transform:uppercase}
+.k-зелёный{background:var(--zel-fon);color:var(--zelenyi)}
+.k-грань  {background:var(--gran-fon);color:var(--grani)}
+.k-красный{background:var(--kras-fon);color:var(--krasnyi)}
+.lot__koridor span{color:var(--tush-blek)}
+
+.lot__niz{
+  margin-top:auto;padding:10px 12px 12px;border-top:1px solid var(--linia);
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:8px;align-items:end;
+}
+.lot__itog{font-family:var(--f-data);font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.lot__itog small{display:block;font-family:var(--f-prose);font-size:11px;font-weight:400;color:var(--tush-blek);margin-top:2px}
+.lot__knopka{
+  font-family:var(--f-form);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  background:var(--bumaga-list);border:1px solid var(--tush);padding:7px 10px;cursor:pointer;white-space:nowrap;
+}
+.lot__knopka:hover{background:var(--tush);color:var(--bumaga-list)}
+.lot--zapret{opacity:.62}
+.lot__zapret{
+  font-size:11px;padding:7px 12px;background:var(--kras-fon);color:var(--krasnyi);
+  border-top:1px solid var(--linia-tonk);
+}
+
+/* Декларация внутри карточки */
+.dekl{border-top:1px solid var(--tush);padding:12px;display:none}
+.dekl[data-otkryto=да]{display:block}
+.dekl table{width:100%;border-collapse:collapse;font-family:var(--f-data);font-size:12px}
+.dekl td{padding:4px 0;vertical-align:top;border-bottom:1px solid var(--linia-tonk)}
+.dekl .d-n{width:2.6em;color:var(--tush-blek);font-size:10px;padding-top:6px}
+.dekl .d-s{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700;padding-left:8px}
+.dekl .d-pod{display:block;font-family:var(--f-prose);font-size:11px;color:var(--tush-blek);line-height:1.35;margin-top:1px}
+.dekl tr.d-opasno .d-s{color:var(--krasnyi)}
+.dekl tr.d-itogo td{border-bottom:0;border-top:2px solid var(--tush);padding-top:8px;font-size:15px}
+.dekl__kurs{margin-top:10px;font-size:11px;color:var(--tush-blek);line-height:1.45}
+.dekl__kurs b{font-family:var(--f-data);color:var(--tush)}
+
+/* ── Курсы ────────────────────────────────────────────────────── */
+.kursy{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.kurs{border:1px solid var(--linia);padding:9px 11px;background:var(--bumaga-list);min-width:0}
+.kurs__val{font-family:var(--f-form);font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--tush-blek)}
+.kurs__itog{font-family:var(--f-data);font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:3px}
+.kurs__cb{font-family:var(--f-data);font-size:10px;color:var(--tush-blek);margin-top:3px;line-height:1.5}
+
+/* ── Пусто ────────────────────────────────────────────────────── */
+.pusto{border:1px dashed var(--linia);padding:24px;text-align:center;font-size:14px;color:var(--tush-blek)}
+.pusto b{display:block;font-family:var(--f-form);font-size:15px;color:var(--tush);margin-bottom:6px;letter-spacing:.02em}
+
+/* ── Флажки ───────────────────────────────────────────────────── */
+.flazhki{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px}
+.flazhok{display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;min-width:0}
+.flazhok input{width:15px;height:15px;accent-color:var(--shtamp);margin:0;flex:none}
+
+@media (max-width:620px){
+  .porog__itog{grid-template-columns:minmax(0,1fr);gap:18px;margin-top:52px}
+  .porog__verh{grid-template-columns:minmax(0,1fr)}
+  .porog__shtamp{justify-self:start}
+  .polosa__podpisi{font-size:9px;letter-spacing:.06em;padding:0 6px}
+}
+
+/* Переключатели-тумблеры бланка */
+.tumblery{display:flex;flex-wrap:wrap;gap:18px;margin-top:20px}
+.tumbler{display:flex;flex-direction:column;gap:5px}
+.tumbler__zag{
+  font-family:var(--f-form);
+  font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--tush-blek);
+}
+.tumbler__ryad{display:flex;border:1px solid var(--tush)}
+.tumbler button{
+  font-family:var(--f-data);
+  font-size:12px;
+  background:transparent;
+  border:0;
+  border-right:1px solid var(--linia);
+  padding:6px 11px;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.tumbler button:last-child{border-right:0}
+.tumbler button[aria-pressed=true]{background:var(--tush);color:var(--bumaga-list)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+
+<main class="list">
+
+  <header class="shapka">
+    <div>
+      <h1 class="marka">Порог</h1>
+      <p class="marka__pod">Заказ автомобилей из Кореи, Китая и Японии</p>
+    </div>
+    <div class="blank-id">
+      Форма расчёта <b>ТД-1</b><br>
+      Курс ЦБ на <b id="datakursa">—</b><br>
+      Лист <b>1</b> из <b>1</b>
+    </div>
+  </header>
+
+  <section class="grafa porog" id="porog">
+    <span class="grafa__nomer">47</span>
+    <p class="grafa__zag">Исчисление утилизационного сбора</p>
+
+    <div class="porog__verh">
+      <h2 class="porog__tezis">Одна лошадиная сила решает, <em id="porog-tezis">сколько вы заплатите государству</em></h2>
+      <span class="shtamp shtamp--zel porog__shtamp" id="porog-shtamp">Коридор зелёный</span>
+    </div>
+
+    <div class="polosa" id="polosa">
+      <div class="polosa__shkala"><span>60</span><span>120</span><span>180</span><span>240</span><span>300 л.с.</span></div>
+      <div class="polosa__put">
+        <input type="range" id="porog-ls" min="60" max="300" step="1" value="152"
+               aria-label="Мощность двигателя, л.с.">
+        <div class="polosa__podpisi"><span>Зелёный коридор</span><span>Красный коридор</span></div>
+        <div class="polosa__risk" id="porog-risk"><span>Порог 160</span></div>
+      </div>
+    </div>
+
+    <div class="porog__itog">
+      <p class="porog__ls"><span id="porog-znls">152</span> л.с.<small id="porog-opis">бензин, 1 998 см³, старше 3 лет</small></p>
+      <p class="porog__summa"><span id="porog-summa">5 200 ₽</span><small id="porog-pod">Льготная ставка. Автомобиль остаётся у вас 12 месяцев, один такой ввоз в год.</small></p>
+      <p class="porog__delta" id="porog-delta" hidden></p>
+    </div>
+
+    <div class="tumblery">
+      <div class="tumbler">
+        <span class="tumbler__zag" id="t-obem">Объём двигателя</span>
+        <div class="tumbler__ryad" role="group" aria-labelledby="t-obem">
+          <button type="button" data-obem="1998" aria-pressed="true">1 998 см³</button>
+          <button type="button" data-obem="2497" aria-pressed="false">2 497 см³</button>
+        </div>
+      </div>
+      <div class="tumbler">
+        <span class="tumbler__zag" id="t-vozr">Возраст</span>
+        <div class="tumbler__ryad" role="group" aria-labelledby="t-vozr">
+          <button type="button" data-god="2024" aria-pressed="false">моложе 3 лет</button>
+          <button type="button" data-god="2020" aria-pressed="true">старше 3 лет</button>
+        </div>
+      </div>
+      <div class="tumbler">
+        <span class="tumbler__zag" id="t-tip">Двигатель</span>
+        <div class="tumbler__ryad" role="group" aria-labelledby="t-tip">
+          <button type="button" data-tip="бензин" aria-pressed="true">бензин</button>
+          <button type="button" data-tip="дизель" aria-pressed="false">дизель</button>
+          <button type="button" data-tip="электро" aria-pressed="false">электро</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="grafa" id="poluchatel">
+    <span class="grafa__nomer">8</span>
+    <p class="grafa__zag">Получатель и условия поставки</p>
+    <div class="polya">
+      <label class="pole">
+        <span class="pole__zag">Кто ввозит</span>
+        <select id="f-status">
+          <option value="физлицо">Физлицо, для себя</option>
+          <option value="юрлицо">Юрлицо или перекупщик</option>
+        </select>
+      </label>
+      <label class="pole">
+        <span class="pole__zag">Куда доставить</span>
+        <select id="f-gorod"></select>
+      </label>
+      <label class="pole">
+        <span class="pole__zag">Бюджет под ключ</span>
+        <span class="pole__znach" id="f-byudzhet-zn">до 3 500 000 ₽</span>
+        <input type="range" id="f-byudzhet" min="600000" max="9000000" step="100000" value="3500000"
+               aria-label="Бюджет под ключ, рублей">
+      </label>
+      <label class="pole">
+        <span class="pole__zag">Сортировка</span>
+        <select id="f-sort">
+          <option value="itogo">Сначала дешевле под ключ</option>
+          <option value="itogo-">Сначала дороже под ключ</option>
+          <option value="god">Сначала новее</option>
+          <option value="probeg">Сначала меньше пробег</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <section class="grafa" id="katalog">
+    <span class="grafa__nomer">31</span>
+    <p class="grafa__zag">Наименование товара · отбор</p>
+
+    <div class="polya">
+      <label class="pole">
+        <span class="pole__zag">Страна</span>
+        <select id="f-strana"><option value="">все</option></select>
+      </label>
+      <label class="pole">
+        <span class="pole__zag">Марка</span>
+        <select id="f-marka"><option value="">все</option></select>
+      </label>
+      <label class="pole">
+        <span class="pole__zag">Год выпуска, от</span>
+        <select id="f-god"></select>
+      </label>
+      <label class="pole">
+        <span class="pole__zag">Пробег, до</span>
+        <select id="f-probeg">
+          <option value="1000000">любой</option>
+          <option value="30000">30 000 км</option>
+          <option value="50000">50 000 км</option>
+          <option value="70000">70 000 км</option>
+          <option value="90000">90 000 км</option>
+        </select>
+      </label>
+      <label class="pole">
+        <span class="pole__zag">Объём двигателя</span>
+        <select id="f-obem">
+          <option value="">любой</option>
+          <option value="0-1600">до 1 600 см³</option>
+          <option value="1600-2000">1 600 – 2 000 см³</option>
+          <option value="2000-3000">2 000 – 3 000 см³</option>
+          <option value="3000-99999">свыше 3 000 см³</option>
+        </select>
+      </label>
+      <label class="pole">
+        <span class="pole__zag">Тип двигателя</span>
+        <select id="f-tip">
+          <option value="">любой</option>
+          <option value="бензин">бензин</option>
+          <option value="дизель">дизель</option>
+          <option value="гибрид">гибрид</option>
+          <option value="электро">электро</option>
+        </select>
+      </label>
+      <label class="pole">
+        <span class="pole__zag">Привод</span>
+        <select id="f-privod">
+          <option value="">любой</option>
+          <option value="передний">передний</option>
+          <option value="полный">полный</option>
+          <option value="задний">задний</option>
+        </select>
+      </label>
+      <label class="pole" id="pole-ocenka" hidden>
+        <span class="pole__zag">Оценка аукционного листа, от</span>
+        <select id="f-ocenka">
+          <option value="0">любая</option>
+          <option value="3.5">3.5</option>
+          <option value="4">4</option>
+          <option value="4.5">4.5</option>
+          <option value="5">5</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="flazhki">
+      <label class="flazhok"><input type="checkbox" id="f-lgota"> Только льготный утильсбор</label>
+      <label class="flazhok"><input type="checkbox" id="f-zapret"> Показать лоты с запретом на вывоз</label>
+    </div>
+
+    <p class="svodka" id="svodka" style="margin-top:20px"></p>
+    <div class="lenta" id="lenta"></div>
+  </section>
+
+  <section class="grafa grafa--tihaya" id="valyuty">
+    <span class="grafa__nomer">20</span>
+    <p class="grafa__zag">Условия поставки и курс пересчёта</p>
+    <div class="kursy" id="kursy"></div>
+    <div class="flazhki" style="margin-top:16px">
+      <label class="pole" style="max-width:250px">
+        <span class="pole__zag">Маржа агрегатора к курсу ЦБ</span>
+        <span class="pole__znach" id="f-marzha-zn">2,5 %</span>
+        <input type="range" id="f-marzha" min="0" max="6" step="0.5" value="2.5"
+               aria-label="Маржа агрегатора к курсу ЦБ, процентов">
+      </label>
+    </div>
+    <p style="font-size:12px;color:var(--tush-blek);margin-top:14px;max-width:66ch;line-height:1.55">
+      Маржа показана отдельной строкой, а не спрятана в курсе. В расчёте таможенных
+      платежей она не участвует: пошлина считается по курсу ЦБ.
+    </p>
+  </section>
+
+  <section class="grafa" id="zayavka">
+    <span class="grafa__nomer">54</span>
+    <p class="grafa__zag">Место, дата и подпись декларанта</p>
+    <div class="polya" style="max-width:760px">
+      <label class="pole">
+        <span class="pole__zag">Как к вам обращаться</span>
+        <input type="text" id="z-imya" autocomplete="name" placeholder="Имя">
+      </label>
+      <label class="pole">
+        <span class="pole__zag">Телефон</span>
+        <input type="text" id="z-tel" autocomplete="tel" inputmode="tel" placeholder="+7">
+      </label>
+      <div class="pole">
+        <span class="pole__zag">Что уйдёт менеджеру</span>
+        <p style="font-size:12px;color:var(--tush-blek);line-height:1.5" id="z-snimok">—</p>
+      </div>
+    </div>
+    <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:18px">
+      <button class="lot__knopka" type="button" id="z-otpravit" style="padding:10px 18px">Отправить заявку</button>
+      <span class="shtamp shtamp--zel" id="z-shtamp" hidden>Заявка принята</span>
+    </div>
+    <p style="font-size:12px;color:var(--tush-blek);margin-top:12px" id="z-otvet"></p>
+  </section>
+
+  <footer class="podval">
+    <p class="podval__ogovorka">
+      <b>Расчёт предварительный.</b> Ставки платежей и курс меняются, сделка идёт
+      30–45 дней. Итоговые суммы подтверждает таможенный брокер при подаче декларации.
+      Демонстрационная версия: данные лотов условные.
+    </p>
+  </footer>
+
+</main>
+
+<script>
+'use strict';
+/* ══════════════════════════════════════════════════════════════════
+   ПОРОГ — движок расчёта и каталога
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── Формат ───────────────────────────────────────────────────── */
+// Intl ставит неразрывный пробел U+00A0 — тесты сравнивают с ним же.
+const rub = n => new Intl.NumberFormat('ru-RU').format(Math.round(n)) + ' ₽';
+const num = n => new Intl.NumberFormat('ru-RU').format(Math.round(n));
+
+/* ── Дата бланка ──────────────────────────────────────────────── */
+const DATA_KURSA = new Date(2026, 7, 12); // 12.08.2026
+document.getElementById('datakursa').textContent =
+  DATA_KURSA.toLocaleDateString('ru-RU', {day:'2-digit', month:'2-digit', year:'numeric'});
+
+/* ══════════════════════════════════════════════════════════════════
+   СТАВКИ
+   Помета ist:'экс' — значение получено экстраполяцией по соседним
+   диапазонам, источники расходятся на один диапазон мощности.
+   Такие строки помечаются в расчёте крестиком и сверяются с ПП 1291
+   перед боевым запуском. Помета ist:'ист' — значение из источника.
+   ══════════════════════════════════════════════════════════════════ */
+const STAVKI = {
+
+  /* Утилизационный сбор */
+  util: {
+    bazа: 20000,
+    lgota:      {do3: 3400, posle3: 5200},   // коэффициенты 0,17 и 0,26
+    porogLs:    160,                          // ДВС и параллельные гибриды
+    porogLsEl:  80,                           // электро и последовательные гибриды
+    porogObem:  3000,
+    // Полная шкала для ДВС: диапазон объёма → лестница по мощности
+    dvs: [
+      {doObem:1000, shkala:[
+        {doLs:1e9, novyi: 667400, staryi:1174400, ist:'экс'}]},
+      {doObem:2000, shkala:[
+        {doLs:160, novyi: 800800, staryi:1325600, ist:'ист'},
+        {doLs:190, novyi: 900000, staryi:1492800, ist:'ист'},
+        {doLs:220, novyi: 952800, staryi:1584000, ist:'ист'},
+        {doLs:250, novyi:1010400, staryi:1677600, ist:'ист'},
+        {doLs:280, novyi:1142400, staryi:1838400, ist:'ист'},
+        {doLs:300, novyi:1202400, staryi:1934400, ist:'экс'},
+        {doLs:1e9, novyi:3201600, staryi:5122400, ist:'экс'}]},
+      {doObem:3000, shkala:[
+        {doLs:160, novyi:2250400, staryi:3316800, ist:'ист'},
+        {doLs:190, novyi:2306800, staryi:3407200, ist:'ист'},
+        {doLs:220, novyi:2364000, staryi:3456000, ist:'ист'},
+        {doLs:250, novyi:2402400, staryi:3501600, ist:'ист'},
+        {doLs:300, novyi:2520000, staryi:3640000, ist:'экс'},
+        {doLs:1e9, novyi:3800000, staryi:5200000, ist:'экс'}]},
+      {doObem:1e9, shkala:[
+        {doLs:250, novyi:2584000, staryi:4581600, ist:'экс'},
+        {doLs:1e9, novyi:3400000, staryi:5400000, ist:'экс'}]}
+    ],
+    // Электро и последовательные гибриды: по 30-минутной мощности
+    el: [
+      {doLs:120, novyi: 991200, staryi:1636000, ist:'ист'},
+      {doLs:200, novyi:1603200, staryi:2645000, ist:'ист'},
+      {doLs:300, novyi:2521200, staryi:4160000, ist:'ист'},
+      {doLs:1e9, novyi:3200000, staryi:5300000, ist:'экс'}
+    ]
+  },
+
+  /* Единая таможенная ставка, физлицо для личного пользования */
+  ets: {
+    // моложе 3 лет: процент от стоимости, но не ниже € за см³
+    novye: [
+      {doEur:  8500, proc:.54, minEurSm:2.5},
+      {doEur: 16700, proc:.48, minEurSm:3.5},
+      {doEur: 42300, proc:.48, minEurSm:5.5},
+      {doEur: 84500, proc:.48, minEurSm:7.5},
+      {doEur:169000, proc:.48, minEurSm:15},
+      {doEur:   1e9, proc:.48, minEurSm:20}
+    ],
+    // 3–5 лет и старше 5 лет: только € за см³
+    t3_5:   [{doObem:1000,st:1.5},{doObem:1500,st:1.7},{doObem:1800,st:2.5},
+             {doObem:2300,st:2.7},{doObem:3000,st:3.0},{doObem:1e9,st:3.6}],
+    st5:    [{doObem:1000,st:3.0},{doObem:1500,st:3.2},{doObem:1800,st:3.5},
+             {doObem:2300,st:4.8},{doObem:3000,st:5.0},{doObem:1e9,st:5.7}]
+  },
+
+  /* Коммерческий ввоз */
+  ur: {
+    poshlinaProc: .15,
+    ndsProc: .22,                                    // с 01.01.2026
+    akciz: [{doLs:90,st:0},{doLs:150,st:64},{doLs:200,st:613},
+            {doLs:300,st:1004},{doLs:400,st:1711},{doLs:500,st:1771},
+            {doLs:1e9,st:1829}]
+  },
+
+  /* Таможенный сбор за оформление, по стоимости в рублях */
+  sbor: [{do:200000,s:1231},{do:450000,s:2462},{do:1200000,s:4924},
+         {do:2700000,s:13541},{do:4200000,s:16617},{do:5500000,s:21541},
+         {do:7000000,s:27540},{do:10000000,s:36000},{do:1e12,s:73860}],
+
+  /* Оформление */
+  sbkts: 32000,
+  epts:  1200,
+
+  /* Комиссия агрегатора по цене лота в рублях */
+  komissiya: [{do:1000000,s:90000},{do:2000000,s:110000},
+              {do:3500000,s:140000},{do:1e12,proc:.04}],
+
+  /* Фрахт до Владивостока */
+  fraht: {'Корея':90000, 'Япония':110000, 'Китай':140000},
+
+  /* Экспортные ограничения страны-отправителя */
+  zapret: {
+    'Корея': {maxObem:2000, maxUsd:50000,
+              tekst:'Корея не выпускает в РФ авто от 2,0 л и дороже 50 000 $'}
+  }
+};
+
+/* Суша по РФ от Владивостока */
+const GORODA = {
+  'Владивосток':0, 'Хабаровск':35000, 'Иркутск':95000, 'Красноярск':130000,
+  'Новосибирск':145000, 'Екатеринбург':170000, 'Уфа':180000, 'Казань':190000,
+  'Самара':195000, 'Москва':205000, 'Санкт-Петербург':215000, 'Краснодар':220000,
+  'Калининград':245000
+};
+
+/* Курсы ЦБ РФ на 12.08.2026. nominal — за сколько единиц опубликован курс. */
+const KURSY = {
+  USD:{kurs:81.5040,  nominal:1,    znak:'$'},
+  EUR:{kurs:94.2310,  nominal:1,    znak:'€'},
+  CNY:{kurs:11.3480,  nominal:1,    znak:'¥'},
+  JPY:{kurs:54.8100,  nominal:100,  znak:'¥'},
+  KRW:{kurs:58.9200,  nominal:1000, znak:'₩'}
+};
+let marzhaProc = 2.5;   // маржа агрегатора к курсу ЦБ, задаётся администратором
+
+/* Рублей за одну единицу валюты. cb=true — чистый курс ЦБ, без маржи. */
+function kurs(val, cb){
+  const k = KURSY[val];
+  const bazovyi = k.kurs / k.nominal;
+  return cb ? bazovyi : bazovyi * (1 + marzhaProc / 100);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   РАСЧЁТ
+   Все функции чистые: одни и те же входные данные — один и тот же ответ.
+   Ни одна не ходит в сеть, поэтому пересчёт каталога укладывается в кадр.
+   ══════════════════════════════════════════════════════════════════ */
+
+const naiti = (tabl, pole, znach) => tabl.find(r => znach <= r[pole]) || tabl[tabl.length - 1];
+
+/* Возраст в полных годах на дату бланка */
+function vozrast(god, mes){
+  const m = (typeof mes === 'number') ? mes : 6;
+  let v = DATA_KURSA.getFullYear() - god;
+  if (DATA_KURSA.getMonth() < m - 1) v -= 1;
+  return Math.max(0, v);
+}
+
+/* По какой шкале считается порог: у последовательных гибридов и электро он 80 л.с. */
+const poElektro = a => a.tip === 'электро' || (a.tip === 'гибрид' && a.posled === true);
+
+/* Мощность, по которой считается утильсбор */
+const uchetnayaLs = a => poElektro(a) ? (a.ls30 || a.ls) : a.ls;
+
+/* ── Утилизационный сбор ──────────────────────────────────────── */
+/* Возвращает {summa, lgota, prichina, ist} — сумму, признак льготы,
+   причину её отсутствия и происхождение ставки. */
+function utilsbor(a, fizlico){
+  const st = STAVKI.util;
+  const el = poElektro(a);
+  const ls = uchetnayaLs(a);
+  const porog = el ? st.porogLsEl : st.porogLs;
+  const noviy = vozrast(a.god, a.mes) < 3;
+
+  let prichina = null;
+  if (!fizlico)                 prichina = 'ввоз на юрлицо: льгота только для личного пользования';
+  else if (ls > porog)          prichina = `мощность ${ls} л.с. выше порога ${porog} л.с.`;
+  else if (a.obem > st.porogObem) prichina = `объём ${num(a.obem)} см³ выше 3 000 см³`;
+
+  if (!prichina){
+    return {summa: noviy ? st.lgota.do3 : st.lgota.posle3,
+            lgota:true, prichina:null, ist:'ист'};
+  }
+
+  let r;
+  if (el){
+    r = naiti(st.el, 'doLs', ls);
+  } else {
+    const poObemu = naiti(st.dvs, 'doObem', a.obem);
+    r = naiti(poObemu.shkala, 'doLs', ls);
+  }
+  return {summa: noviy ? r.novyi : r.staryi, lgota:false, prichina, ist:r.ist};
+}
+
+/* ── Таможенная пошлина ───────────────────────────────────────── */
+/* tamStoimRub — таможенная стоимость: цена лота плюс фрахт до границы.
+   Возвращает {poshlina, akciz, nds, sposob} в рублях. */
+function poshlina(a, tamStoimRub, fizlico){
+  const v = vozrast(a.god, a.mes);
+
+  if (!fizlico){
+    const p = tamStoimRub * STAVKI.ur.poshlinaProc;
+    const ak = naiti(STAVKI.ur.akciz, 'doLs', a.ls).st * a.ls;
+    const nds = (tamStoimRub + p + ak) * STAVKI.ur.ndsProc;
+    return {poshlina:p, akciz:ak, nds, sposob:'юрлицо: пошлина 15% + акциз + НДС 22%'};
+  }
+
+  // Электромобиль физлицом по ЕТС не считается: в таблице ставка за см³,
+  // а объёма двигателя у него нет. Применяется адвалорная ставка 15%.
+  if (a.tip === 'электро'){
+    return {poshlina: tamStoimRub * .15, akciz:0, nds:0,
+            sposob:'физлицо, электромобиль: пошлина 15% от таможенной стоимости'};
+  }
+
+  // Единая таможенная ставка. Считается в евро по курсу ЦБ без маржи:
+  // маржа агрегатора — коммерческая надбавка и в базу платежей не входит.
+  const kEur = kurs('EUR', true);
+  const stEur = tamStoimRub / kEur;
+  let eur, sposob;
+
+  if (v < 3){
+    const r = naiti(STAVKI.ets.novye, 'doEur', stEur);
+    const poStoim = stEur * r.proc;
+    const poObemu = a.obem * r.minEurSm;
+    eur = Math.max(poStoim, poObemu);
+    sposob = poStoim >= poObemu
+      ? `ЕТС, моложе 3 лет: ${Math.round(r.proc*100)}% таможенной стоимости`
+      : `ЕТС, моложе 3 лет: минимум ${String(r.minEurSm).replace('.',',')} €/см³`;
+  } else {
+    const tabl = v <= 5 ? STAVKI.ets.t3_5 : STAVKI.ets.st5;
+    const r = naiti(tabl, 'doObem', a.obem);
+    eur = a.obem * r.st;
+    sposob = `ЕТС, ${v <= 5 ? '3–5' : 'старше 5'} лет: ${String(r.st).replace('.',',')} €/см³`;
+  }
+  return {poshlina: eur * kEur, akciz:0, nds:0, sposob, eur};
+}
+
+/* ── Комиссия агрегатора ──────────────────────────────────────── */
+function komissiya(cenaRub){
+  const r = naiti(STAVKI.komissiya, 'do', cenaRub);
+  return r.proc ? cenaRub * r.proc : r.s;
+}
+
+/* ── Полный расчёт под ключ ───────────────────────────────────── */
+/* Возвращает объект со всеми графами. Единственная точка правды по цене:
+   и каталог, и карточка, и фильтр по бюджету считают только через неё. */
+function raschet(a, opts){
+  const fizlico = opts.status === 'физлицо';
+  const gorod   = opts.gorod in GORODA ? opts.gorod : 'Москва';
+
+  const cenaRub = a.cena * kurs(a.val);
+  const fraht   = STAVKI.fraht[a.strana];
+  const susha   = GORODA[gorod];
+  const tamStoim = cenaRub + fraht;
+
+  const p = poshlina(a, tamStoim, fizlico);
+  const u = utilsbor(a, fizlico);
+  const sbor = naiti(STAVKI.sbor, 'do', tamStoim).s;
+  const kom  = komissiya(cenaRub);
+  const oform = STAVKI.sbkts + STAVKI.epts;
+
+  const itogo = cenaRub + kom + fraht + susha
+              + p.poshlina + p.akciz + p.nds + u.summa + sbor + oform;
+
+  return {
+    grafy:[
+      {n:'22', nazv:'Цена на площадке',        summa:cenaRub,
+       pod:`${num(a.cena)} ${KURSY[a.val].znak} по курсу ${kurs(a.val).toFixed(4).replace('.',',')} ₽`},
+      {n:'23', nazv:'Комиссия агрегатора',     summa:kom},
+      {n:'24', nazv:'Фрахт до Владивостока',   summa:fraht, pod:a.strana},
+      {n:'25', nazv:'Автовоз по России',       summa:susha, pod:gorod},
+      {n:'36', nazv:'Таможенная пошлина',      summa:p.poshlina, pod:p.sposob},
+      ...(p.akciz ? [{n:'37', nazv:'Акциз', summa:p.akciz, pod:`${a.ls} л.с.`}] : []),
+      ...(p.nds   ? [{n:'38', nazv:'НДС 22%', summa:p.nds}] : []),
+      {n:'47', nazv:'Утилизационный сбор',     summa:u.summa,
+       pod: u.lgota ? 'льготная ставка' : u.prichina, opasno: !u.lgota, ist:u.ist},
+      {n:'44', nazv:'Таможенный сбор',         summa:sbor},
+      {n:'44', nazv:'СБКТС и ЭПТС',            summa:oform}
+    ],
+    itogo, util:u, poshlinaInfo:p, cenaRub, fizlico, gorod
+  };
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ЛОТЫ
+   Демонстрационная выборка. В боевой версии приходит из своей базы,
+   которую наполняют парсеры Encar, Che168 и USS.
+   lsIst:'док' — мощность из документов, 'спр' — восстановлена по
+   справочнику комплектаций и на таможне может оказаться другой.
+   ══════════════════════════════════════════════════════════════════ */
+const LOTY = [
+/* ─ Корея ─ */
+{id:'KR-01',strana:'Корея',marka:'Hyundai',model:'Sonata DN8 2.0',kuzov:'седан',god:2021,mes:4,probeg:64000,cena:22400000,val:'KRW',obem:1999,ls:160,lsIst:'док',tip:'бензин',privod:'передний',istoriya:'без ДТП'},
+{id:'KR-02',strana:'Корея',marka:'Kia',model:'K5 DL3 2.0',kuzov:'седан',god:2022,mes:8,probeg:41000,cena:24900000,val:'KRW',obem:1999,ls:160,lsIst:'док',tip:'бензин',privod:'передний',istoriya:'без ДТП'},
+{id:'KR-03',strana:'Корея',marka:'Hyundai',model:'Tucson NX4 2.0',kuzov:'кроссовер',god:2022,mes:2,probeg:52000,cena:26800000,val:'KRW',obem:1999,ls:156,lsIst:'спр',tip:'бензин',privod:'полный',istoriya:'простое ДТП'},
+{id:'KR-04',strana:'Корея',marka:'Kia',model:'Sportage NQ5 1.6 T-GDI',kuzov:'кроссовер',god:2022,mes:6,probeg:38000,cena:28300000,val:'KRW',obem:1598,ls:180,lsIst:'док',tip:'бензин',privod:'полный',istoriya:'без ДТП'},
+{id:'KR-05',strana:'Корея',marka:'Hyundai',model:'Avante CN7 1.6',kuzov:'седан',god:2023,mes:3,probeg:29000,cena:19600000,val:'KRW',obem:1598,ls:123,lsIst:'док',tip:'бензин',privod:'передний',istoriya:'без ДТП'},
+{id:'KR-06',strana:'Корея',marka:'Kia',model:'Niro HEV 1.6',kuzov:'кроссовер',god:2022,mes:11,probeg:33000,cena:24200000,val:'KRW',obem:1580,ls:141,lsIst:'спр',tip:'гибрид',privod:'передний',istoriya:'без ДТП'},
+{id:'KR-07',strana:'Корея',marka:'Hyundai',model:'Kona 1.6 T-GDI',kuzov:'кроссовер',god:2023,mes:1,probeg:24000,cena:23100000,val:'KRW',obem:1598,ls:198,lsIst:'док',tip:'бензин',privod:'передний',istoriya:'без ДТП'},
+{id:'KR-08',strana:'Корея',marka:'Kia',model:'Morning JA 1.0',kuzov:'хэтчбек',god:2021,mes:9,probeg:47000,cena:10900000,val:'KRW',obem:998,ls:76,lsIst:'док',tip:'бензин',privod:'передний',istoriya:'без ДТП'},
+{id:'KR-09',strana:'Корея',marka:'Genesis',model:'G70 2.0 T-GDI',kuzov:'седан',god:2021,mes:7,probeg:58000,cena:32700000,val:'KRW',obem:1998,ls:252,lsIst:'док',tip:'бензин',privod:'задний',istoriya:'простое ДТП'},
+{id:'KR-10',strana:'Корея',marka:'Hyundai',model:'Ioniq 5 Long Range',kuzov:'кроссовер',god:2022,mes:5,probeg:36000,cena:34800000,val:'KRW',obem:0,ls:217,ls30:217,lsIst:'док',tip:'электро',privod:'задний',istoriya:'без ДТП'},
+{id:'KR-11',strana:'Корея',marka:'Kia',model:'EV6 Standard',kuzov:'кроссовер',god:2023,mes:2,probeg:22000,cena:37500000,val:'KRW',obem:0,ls:170,ls30:170,lsIst:'док',tip:'электро',privod:'задний',istoriya:'без ДТП'},
+{id:'KR-12',strana:'Корея',marka:'Hyundai',model:'Elantra CN7 1.6 HEV',kuzov:'седан',god:2023,mes:6,probeg:19000,cena:23800000,val:'KRW',obem:1580,ls:141,lsIst:'док',tip:'гибрид',privod:'передний',istoriya:'без ДТП'},
+{id:'KR-13',strana:'Корея',marka:'Kia',model:'Sorento MQ4 2.2 CRDi',kuzov:'кроссовер',god:2021,mes:10,probeg:71000,cena:33900000,val:'KRW',obem:2151,ls:202,lsIst:'док',tip:'дизель',privod:'полный',istoriya:'без ДТП'},
+{id:'KR-14',strana:'Корея',marka:'Hyundai',model:'Palisade LX2 3.8',kuzov:'кроссовер',god:2021,mes:3,probeg:82000,cena:38400000,val:'KRW',obem:3778,ls:295,lsIst:'док',tip:'бензин',privod:'полный',istoriya:'простое ДТП'},
+
+/* ─ Япония ─ */
+{id:'JP-01',strana:'Япония',marka:'Toyota',model:'Corolla Fielder 1.5',kuzov:'универсал',god:2019,mes:5,probeg:78000,cena:1180000,val:'JPY',obem:1496,ls:109,lsIst:'док',tip:'бензин',privod:'передний',ocenka:'4'},
+{id:'JP-02',strana:'Япония',marka:'Toyota',model:'Prius 1.8 HEV',kuzov:'хэтчбек',god:2020,mes:8,probeg:61000,cena:1740000,val:'JPY',obem:1797,ls:122,lsIst:'док',tip:'гибрид',privod:'передний',ocenka:'4.5'},
+{id:'JP-03',strana:'Япония',marka:'Honda',model:'Fit 1.3',kuzov:'хэтчбек',god:2019,mes:2,probeg:69000,cena:980000,val:'JPY',obem:1317,ls:100,lsIst:'док',tip:'бензин',privod:'передний',ocenka:'3.5'},
+{id:'JP-04',strana:'Япония',marka:'Nissan',model:'Note e-Power 1.2',kuzov:'хэтчбек',god:2021,mes:6,probeg:44000,cena:1420000,val:'JPY',obem:1198,ls:129,ls30:116,lsIst:'док',tip:'гибрид',posled:true,privod:'передний',ocenka:'4.5'},
+{id:'JP-05',strana:'Япония',marka:'Toyota',model:'Alphard 2.5',kuzov:'минивэн',god:2020,mes:4,probeg:73000,cena:3820000,val:'JPY',obem:2493,ls:182,lsIst:'док',tip:'бензин',privod:'передний',ocenka:'4'},
+{id:'JP-06',strana:'Япония',marka:'Mazda',model:'CX-5 2.0',kuzov:'кроссовер',god:2021,mes:9,probeg:48000,cena:2140000,val:'JPY',obem:1997,ls:155,lsIst:'спр',tip:'бензин',privod:'полный',ocenka:'4.5'},
+{id:'JP-07',strana:'Япония',marka:'Subaru',model:'Forester 2.0',kuzov:'кроссовер',god:2020,mes:11,probeg:57000,cena:1980000,val:'JPY',obem:1995,ls:154,lsIst:'спр',tip:'бензин',privod:'полный',ocenka:'4'},
+{id:'JP-08',strana:'Япония',marka:'Toyota',model:'RAV4 2.0',kuzov:'кроссовер',god:2021,mes:1,probeg:52000,cena:2680000,val:'JPY',obem:1986,ls:171,lsIst:'док',tip:'бензин',privod:'полный',ocenka:'4'},
+{id:'JP-09',strana:'Япония',marka:'Toyota',model:'Land Cruiser Prado 2.8 D',kuzov:'кроссовер',god:2019,mes:7,probeg:94000,cena:4180000,val:'JPY',obem:2755,ls:177,lsIst:'док',tip:'дизель',privod:'полный',ocenka:'4'},
+{id:'JP-10',strana:'Япония',marka:'Honda',model:'Vezel 1.5',kuzov:'кроссовер',god:2020,mes:3,probeg:63000,cena:1560000,val:'JPY',obem:1496,ls:131,lsIst:'док',tip:'бензин',privod:'передний',ocenka:'4'},
+{id:'JP-11',strana:'Япония',marka:'Nissan',model:'X-Trail 2.0',kuzov:'кроссовер',god:2019,mes:10,probeg:81000,cena:1690000,val:'JPY',obem:1997,ls:147,lsIst:'спр',tip:'бензин',privod:'полный',ocenka:'3.5'},
+{id:'JP-12',strana:'Япония',marka:'Toyota',model:'Harrier 2.0',kuzov:'кроссовер',god:2021,mes:5,probeg:39000,cena:3240000,val:'JPY',obem:1986,ls:171,lsIst:'док',tip:'бензин',privod:'передний',ocenka:'5'},
+{id:'JP-13',strana:'Япония',marka:'Suzuki',model:'Jimny 0.66',kuzov:'кроссовер',god:2022,mes:2,probeg:31000,cena:1880000,val:'JPY',obem:658,ls:64,lsIst:'док',tip:'бензин',privod:'полный',ocenka:'4.5'},
+{id:'JP-14',strana:'Япония',marka:'Toyota',model:'Camry 2.5 HEV',kuzov:'седан',god:2020,mes:6,probeg:66000,cena:2260000,val:'JPY',obem:2487,ls:178,lsIst:'док',tip:'гибрид',privod:'передний',ocenka:'4'},
+{id:'JP-15',strana:'Япония',marka:'Honda',model:'Freed 1.5',kuzov:'минивэн',god:2019,mes:12,probeg:72000,cena:1340000,val:'JPY',obem:1496,ls:131,lsIst:'спр',tip:'бензин',privod:'передний',ocenka:'R'},
+{id:'JP-16',strana:'Япония',marka:'Mazda',model:'Demio 1.3',kuzov:'хэтчбек',god:2018,mes:4,probeg:88000,cena:760000,val:'JPY',obem:1298,ls:92,lsIst:'док',tip:'бензин',privod:'передний',ocenka:'3.5'},
+
+/* ─ Китай ─ */
+{id:'CN-01',strana:'Китай',marka:'Haval',model:'Jolion 1.5 T',kuzov:'кроссовер',god:2023,mes:5,probeg:28000,cena:86000,val:'CNY',obem:1497,ls:150,lsIst:'док',tip:'бензин',privod:'передний'},
+{id:'CN-02',strana:'Китай',marka:'Chery',model:'Tiggo 8 Pro 1.6 T',kuzov:'кроссовер',god:2022,mes:9,probeg:44000,cena:104000,val:'CNY',obem:1598,ls:197,lsIst:'док',tip:'бензин',privod:'передний'},
+{id:'CN-03',strana:'Китай',marka:'Geely',model:'Monjaro 2.0 T',kuzov:'кроссовер',god:2023,mes:3,probeg:31000,cena:147000,val:'CNY',obem:1969,ls:238,lsIst:'док',tip:'бензин',privod:'полный'},
+{id:'CN-04',strana:'Китай',marka:'Volkswagen',model:'Tiguan L 1.4 T',kuzov:'кроссовер',god:2022,mes:7,probeg:39000,cena:112000,val:'CNY',obem:1395,ls:150,lsIst:'спр',tip:'бензин',privod:'передний'},
+{id:'CN-05',strana:'Китай',marka:'Changan',model:'CS75 Plus 1.5 T',kuzov:'кроссовер',god:2023,mes:1,probeg:26000,cena:98000,val:'CNY',obem:1499,ls:181,lsIst:'док',tip:'бензин',privod:'передний'},
+{id:'CN-06',strana:'Китай',marka:'BYD',model:'Song Plus DM-i',kuzov:'кроссовер',god:2023,mes:6,probeg:22000,cena:126000,val:'CNY',obem:1498,ls:197,ls30:145,lsIst:'док',tip:'гибрид',posled:true,privod:'передний'},
+{id:'CN-07',strana:'Китай',marka:'Geely',model:'Coolray 1.5 T',kuzov:'кроссовер',god:2022,mes:11,probeg:35000,cena:79000,val:'CNY',obem:1477,ls:177,lsIst:'спр',tip:'бензин',privod:'передний'},
+{id:'CN-08',strana:'Китай',marka:'BYD',model:'Qin Plus EV',kuzov:'седан',god:2023,mes:4,probeg:24000,cena:96000,val:'CNY',obem:0,ls:136,ls30:136,lsIst:'док',tip:'электро',privod:'передний'},
+{id:'CN-09',strana:'Китай',marka:'Toyota',model:'RAV4 Wildlander 2.0',kuzov:'кроссовер',god:2022,mes:8,probeg:41000,cena:138000,val:'CNY',obem:1987,ls:171,lsIst:'док',tip:'бензин',privod:'полный'},
+{id:'CN-10',strana:'Китай',marka:'Haval',model:'H6 1.5 T',kuzov:'кроссовер',god:2022,mes:5,probeg:47000,cena:92000,val:'CNY',obem:1497,ls:169,lsIst:'спр',tip:'бензин',privod:'передний'},
+{id:'CN-11',strana:'Китай',marka:'Zeekr',model:'001 Long Range',kuzov:'универсал',god:2023,mes:2,probeg:29000,cena:218000,val:'CNY',obem:0,ls:272,ls30:272,lsIst:'док',tip:'электро',privod:'полный'},
+{id:'CN-12',strana:'Китай',marka:'Chery',model:'Arrizo 5 1.5',kuzov:'седан',god:2022,mes:10,probeg:38000,cena:58000,val:'CNY',obem:1498,ls:116,lsIst:'док',tip:'бензин',privod:'передний'}
+];
+
+/* Экспортное ограничение страны-отправителя */
+function ogranichen(a){
+  const z = STAVKI.zapret[a.strana];
+  if (!z) return null;
+  const usd = a.cena * kurs(a.val, true) / kurs('USD', true);
+  if (a.obem >= z.maxObem) return `объём ${num(a.obem)} см³ — вывоз из Кореи запрещён от 2,0 л`;
+  if (usd > z.maxUsd)      return `цена ${num(usd)} $ — вывоз из Кореи запрещён дороже 50 000 $`;
+  return null;
+}
+
+/* Состояние порога для лота: 'зелёный' | 'грань' | 'красный' */
+function koridor(a, fizlico){
+  const u = utilsbor(a, fizlico);
+  if (!u.lgota) return 'красный';
+  const porog = poElektro(a) ? STAVKI.util.porogLsEl : STAVKI.util.porogLs;
+  const zapas = porog - uchetnayaLs(a);
+  return (a.lsIst === 'спр' && zapas <= 10) ? 'грань' : 'зелёный';
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ГРАФА 47 · ПОРОГ
+   Ползунок мощности. На пороге сбор не растёт плавно — он щёлкает.
+   Разрыв показан разрывом, поэтому никаких плавных перекатов чисел.
+   ══════════════════════════════════════════════════════════════════ */
+const PG = {ls:152, obem:1998, god:2020, tip:'бензин'};
+const LS_MIN = 60, LS_MAX = 300;
+
+const el = id => document.getElementById(id);
+const geroy = () => ({
+  tip:PG.tip, obem:PG.obem, ls:PG.ls, ls30:PG.ls,
+  god:PG.god, mes:6, strana:'Корея'
+});
+
+function risuemPorog(){
+  const a = geroy();
+  const u = utilsbor(a, true);
+  const porogLs = poElektro(a) ? STAVKI.util.porogLsEl : STAVKI.util.porogLs;
+  const dolya = Math.max(0, Math.min(100, (porogLs - LS_MIN) / (LS_MAX - LS_MIN) * 100));
+
+  el('polosa').style.setProperty('--dolya', dolya.toFixed(2) + '%');
+  el('porog-risk').style.left = dolya.toFixed(2) + '%';
+  el('porog-risk').querySelector('span').textContent = 'Порог ' + porogLs;
+
+  const blank = el('porog');
+  blank.dataset.koridor = u.lgota ? 'зелёный' : 'красный';
+  blank.style.setProperty('--tek',     u.lgota ? 'var(--zelenyi)' : 'var(--krasnyi)');
+  blank.style.setProperty('--tek-fon', u.lgota ? 'var(--zel-fon)' : 'var(--kras-fon)');
+  el('porog-znls').textContent = PG.ls;
+  el('porog-summa').textContent = rub(u.summa);
+
+  const opis = PG.tip === 'электро'
+    ? `электро, 30-минутная мощность, ${vozrast(PG.god,6) < 3 ? 'моложе' : 'старше'} 3 лет`
+    : `${PG.tip}, ${num(PG.obem)} см³, ${vozrast(PG.god,6) < 3 ? 'моложе' : 'старше'} 3 лет`;
+  el('porog-opis').textContent = opis;
+
+  const sht = el('porog-shtamp');
+  sht.textContent = u.lgota ? 'Коридор зелёный' : 'Коридор красный';
+  sht.classList.toggle('shtamp--zel', u.lgota);
+  sht.classList.toggle('shtamp--kras', !u.lgota);
+  sht.classList.add('vidno');
+
+  el('porog-pod').textContent = u.lgota
+    ? 'Льготная ставка. Автомобиль остаётся у вас 12 месяцев, один такой ввоз в год.'
+    : 'Коммерческая ставка: ' + u.prichina;
+
+  // Во сколько обошёлся сам факт перехода порога
+  const delta = el('porog-delta');
+  if (u.lgota){
+    delta.hidden = true;
+  } else {
+    const naPoroge = utilsbor({...a, ls:porogLs, ls30:porogLs}, true);
+    if (naPoroge.lgota){
+      const lishnie = PG.ls - porogLs;
+      delta.hidden = false;
+      delta.innerHTML = `Тот же автомобиль на ${porogLs} л.с. — <b>${rub(naPoroge.summa)}</b>. `
+        + `Лишн${lishnie === 1 ? 'яя' : 'ие'} ${lishnie} л.с. сто${lishnie === 1 ? 'ит' : 'ят'} `
+        + `<b>${rub(u.summa - naPoroge.summa)}</b>.`;
+    } else {
+      delta.hidden = true;
+    }
+  }
+}
+
+el('porog-ls').addEventListener('input', e => {
+  PG.ls = +e.target.value;
+  el('porog-shtamp').classList.remove('vidno');
+  risuemPorog();
+});
+
+document.querySelectorAll('.tumbler button').forEach(b => {
+  b.addEventListener('click', () => {
+    b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed','false'));
+    b.setAttribute('aria-pressed','true');
+    if (b.dataset.obem) PG.obem = +b.dataset.obem;
+    if (b.dataset.god)  PG.god  = +b.dataset.god;
+    if (b.dataset.tip)  PG.tip  = b.dataset.tip;
+    el('porog-shtamp').classList.remove('vidno');
+    risuemPorog();
+  });
+});
+
+risuemPorog();
+
+/* ══════════════════════════════════════════════════════════════════
+   КАТАЛОГ
+   ══════════════════════════════════════════════════════════════════ */
+
+/* Силуэты кузовов. Фотографий в демо нет намеренно: у заказчика свои,
+   а чужие стоковые читаются как шаблон. Линейный чертёж держит бланк. */
+const SILUET = {
+  'седан':    {d:'M4,34 L4,26 L24,24 L40,13 L72,13 L88,24 L116,26 L116,34', o:'M42,15 L70,15 L83,24 L28,24 Z', k:6},
+  'хэтчбек':  {d:'M8,34 L8,26 L24,24 L38,13 L70,13 L79,24 L108,26 L108,34', o:'M40,15 L68,15 L76,24 L28,24 Z', k:6},
+  'универсал':{d:'M4,34 L4,26 L22,24 L38,13 L96,13 L105,24 L116,26 L116,34', o:'M40,15 L94,15 L101,24 L26,24 Z', k:6},
+  'кроссовер':{d:'M4,32 L4,22 L22,20 L38,10 L78,10 L93,21 L116,23 L116,32', o:'M40,12 L76,12 L88,21 L26,21 Z', k:7},
+  'минивэн':  {d:'M6,34 L6,24 L18,21 L31,8 L92,8 L103,22 L114,24 L114,34',  o:'M33,10 L90,10 L99,22 L22,22 Z', k:6}
+};
+function siluet(kuzov){
+  const s = SILUET[kuzov] || SILUET['седан'];
+  const y = s.k === 7 ? 32 : 34;
+  return `<svg class="lot__risunok" viewBox="0 0 120 44" fill="none" stroke="currentColor"
+    stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">
+    <path d="${s.d}"/><path d="${s.o}" stroke-width="1"/>
+    <circle cx="32" cy="${y}" r="${s.k}"/><circle cx="88" cy="${y}" r="${s.k}"/>
+    <circle cx="32" cy="${y}" r="2"/><circle cx="88" cy="${y}" r="2"/></svg>`;
+}
+
+/* Оценка аукционного листа числом. Буквенные оценки — R, RA, *** —
+   ставятся за серьёзный ремонт и обязаны быть ниже любого числового
+   порога, а не мимо него: parseFloat('R') даёт NaN, и лот проскакивал
+   сквозь фильтр «оценка от 4.5» вместо того, чтобы им отсеиваться. */
+const ocenkaChislo = o => {
+  const n = parseFloat(o);
+  return isFinite(n) ? n : -1;
+};
+
+/* Состояние отбора */
+const F = {status:'физлицо', gorod:'Казань', byudzhet:3500000, sort:'itogo',
+           strana:'', marka:'', god:0, probeg:1000000, obem:'', tip:'', privod:'',
+           ocenka:0, lgota:false, zapret:false};
+const otkrytye = new Set();
+
+/* Наполнение списков */
+function zapolnit(){
+  el('f-gorod').innerHTML = Object.keys(GORODA)
+    .map(g => `<option${g === F.gorod ? ' selected' : ''}>${g}</option>`).join('');
+  el('f-strana').innerHTML = '<option value="">все</option>'
+    + [...new Set(LOTY.map(a => a.strana))].map(s => `<option>${s}</option>`).join('');
+  el('f-marka').innerHTML = '<option value="">все</option>'
+    + [...new Set(LOTY.map(a => a.marka))].sort().map(m => `<option>${m}</option>`).join('');
+  const gody = [...new Set(LOTY.map(a => a.god))].sort((x,y) => x - y);
+  el('f-god').innerHTML = '<option value="0">любой</option>'
+    + gody.map(g => `<option value="${g}">${g}</option>`).join('');
+}
+
+/* Отбор и расчёт. Возвращает уже посчитанные лоты. */
+function otbor(){
+  const fiz = F.status === 'физлицо';
+  const [oMin, oMax] = F.obem ? F.obem.split('-').map(Number) : [0, 1e9];
+
+  const spisok = LOTY.map(a => {
+    const zap = ogranichen(a);
+    return {a, zap, kor:koridor(a, fiz), r:raschet(a, F)};
+  }).filter(({a, zap, kor, r}) => {
+    if (zap && !F.zapret) return false;
+    if (F.strana && a.strana !== F.strana) return false;
+    if (F.marka  && a.marka  !== F.marka)  return false;
+    if (F.tip    && a.tip    !== F.tip)    return false;
+    if (F.privod && a.privod !== F.privod) return false;
+    if (F.god    && a.god < F.god)         return false;
+    if (a.probeg > F.probeg)               return false;
+    if (a.obem < oMin || a.obem > oMax)    return false;
+    if (F.ocenka && a.strana === 'Япония' && ocenkaChislo(a.ocenka) < F.ocenka) return false;
+    if (F.lgota  && kor === 'красный')     return false;
+    if (r.itogo > F.byudzhet)              return false;
+    return true;
+  });
+
+  const napr = F.sort === 'itogo-' ? -1 : 1;
+  spisok.sort((x, y) => {
+    if (F.sort === 'god')    return y.a.god - x.a.god;
+    if (F.sort === 'probeg') return x.a.probeg - y.a.probeg;
+    return (x.r.itogo - y.r.itogo) * napr;
+  });
+  return spisok;
+}
+
+/* Декларация лота по графам */
+function deklaraciya(a, r){
+  const stroki = r.grafy.map(g => `
+    <tr class="${g.opasno ? 'd-opasno' : ''}">
+      <td class="d-n">${g.n}</td>
+      <td>${g.nazv}${g.pod ? `<span class="d-pod">${g.pod}${g.ist === 'экс' ? ' †' : ''}</span>` : ''}</td>
+      <td class="d-s">${rub(g.summa)}</td>
+    </tr>`).join('');
+
+  const k = KURSY[a.val];
+  const ekstr = r.grafy.some(g => g.ist === 'экс');
+
+  return `<table>
+      ${stroki}
+      <tr class="d-itogo"><td class="d-n">12</td><td>Итого под ключ</td>
+        <td class="d-s">${rub(r.itogo)}</td></tr>
+    </table>
+    <p class="dekl__kurs">
+      Курс пересчёта: <b>${(kurs(a.val) * k.nominal).toFixed(2).replace('.',',')} ₽</b>
+      за ${num(k.nominal)} ${a.val} — курс ЦБ на ${DATA_KURSA.toLocaleDateString('ru-RU')}
+      плюс маржа ${String(marzhaProc).replace('.',',')} %.
+      При движении курса на 5 % итог сдвинется примерно на
+      <b>${rub(r.cenaRub * .05)}</b>. Сделка идёт 30–45 дней, курс на дату платежа будет другим.
+      ${ekstr ? '<br>† Ставка получена экстраполяцией и сверяется с ПП 1291 перед подачей декларации.' : ''}
+    </p>`;
+}
+
+/* Отрисовка ленты */
+function risuemLentu(){
+  const t0 = performance.now();
+  const spisok = otbor();
+  const lenta = el('lenta');
+
+  el('pole-ocenka').hidden = (F.strana !== 'Япония');
+
+  if (!spisok.length){
+    lenta.innerHTML = `<p class="pusto"><b>Под эти условия не проходит ни один лот</b>
+      Поднимите бюджет, снимите отбор по льготному утильсбору или выберите другую страну.</p>`;
+  } else {
+    lenta.innerHTML = spisok.map(({a, zap, kor, r}) => {
+      const ls = uchetnayaLs(a);
+      const podpis = {'зелёный':'Льготный утильсбор', 'грань':'На грани порога',
+                      'красный':'Коммерческий утильсбор'}[kor];
+      const poyasnenie = kor === 'грань'
+        ? `${rub(r.util.summa)}, но мощность из справочника`
+        : rub(r.util.summa);
+
+      return `<article class="lot ${zap ? 'lot--zapret' : ''}">
+        <div class="lot__verh">
+          ${siluet(a.kuzov)}
+          <div>
+            <p class="lot__id">${a.id} · ${a.strana}${a.ocenka ? ' · лист ' + a.ocenka : ''}</p>
+            <h3 class="lot__imya">${a.marka} ${a.model}</h3>
+            <p class="lot__tth">${a.god} · ${num(a.probeg)} км · ${a.privod} привод<br>
+              ${a.obem ? num(a.obem) + ' см³ · ' : ''}${ls} л.с.${a.lsIst === 'спр' ? ' (справочник)' : ''} · ${a.tip}</p>
+          </div>
+        </div>
+        <p class="lot__koridor k-${kor}"><b>${podpis}</b> <span>${poyasnenie}</span></p>
+        ${zap ? `<p class="lot__zapret">Экспорт ограничен: ${zap}</p>` : ''}
+        <div class="lot__niz">
+          <p class="lot__itog">${rub(r.itogo)}<small>под ключ в городе ${F.gorod}</small></p>
+          <button class="lot__knopka" type="button" data-lot="${a.id}"
+                  aria-expanded="${otkrytye.has(a.id)}">Расчёт</button>
+        </div>
+        <div class="dekl" data-otkryto="${otkrytye.has(a.id) ? 'да' : 'нет'}" id="dekl-${a.id}">
+          ${otkrytye.has(a.id) ? deklaraciya(a, r) : ''}
+        </div>
+      </article>`;
+    }).join('');
+  }
+
+  const ms = performance.now() - t0;
+  const lgotnyh = spisok.filter(s => s.kor !== 'красный').length;
+  el('svodka').innerHTML = `Отобрано <b>${spisok.length}</b> из ${LOTY.length} лотов, `
+    + `в льготный утильсбор попадает <b>${lgotnyh}</b>. `
+    + `Пересчёт всего каталога — <b>${ms.toFixed(1).replace('.',',')} мс</b>.`;
+}
+
+/* Раскрытие декларации */
+el('lenta').addEventListener('click', e => {
+  const b = e.target.closest('[data-lot]');
+  if (!b) return;
+  const id = b.dataset.lot;
+  const panel = el('dekl-' + id);
+  const otkr = panel.dataset.otkryto === 'да';
+  if (otkr){
+    otkrytye.delete(id);
+    panel.dataset.otkryto = 'нет';
+    panel.innerHTML = '';
+  } else {
+    const a = LOTY.find(x => x.id === id);
+    otkrytye.add(id);
+    panel.innerHTML = deklaraciya(a, raschet(a, F));
+    panel.dataset.otkryto = 'да';
+  }
+  b.setAttribute('aria-expanded', String(!otkr));
+});
+
+/* Курсы */
+function risuemKursy(){
+  el('kursy').innerHTML = Object.entries(KURSY).map(([v, k]) => `
+    <div class="kurs">
+      <p class="kurs__val">${v} · ${k.znak}</p>
+      <p class="kurs__itog">${(kurs(v) * k.nominal).toFixed(2).replace('.',',')} ₽</p>
+      <p class="kurs__cb">за ${num(k.nominal)} ${v}<br>ЦБ ${k.kurs.toFixed(4).replace('.',',')} + ${String(marzhaProc).replace('.',',')} %</p>
+    </div>`).join('');
+}
+
+/* Связи полей отбора */
+const svyazi = {'f-status':'status','f-gorod':'gorod','f-sort':'sort','f-strana':'strana',
+                'f-marka':'marka','f-tip':'tip','f-privod':'privod','f-obem':'obem'};
+Object.entries(svyazi).forEach(([id, klyuch]) => {
+  el(id).addEventListener('change', e => { F[klyuch] = e.target.value; risuemLentu(); });
+});
+const chisla = {'f-god':'god','f-probeg':'probeg','f-ocenka':'ocenka'};
+Object.entries(chisla).forEach(([id, klyuch]) => {
+  el(id).addEventListener('change', e => { F[klyuch] = +e.target.value; risuemLentu(); });
+});
+const flagi = {'f-lgota':'lgota','f-zapret':'zapret'};
+Object.entries(flagi).forEach(([id, klyuch]) => {
+  el(id).addEventListener('change', e => { F[klyuch] = e.target.checked; risuemLentu(); });
+});
+el('f-byudzhet').addEventListener('input', e => {
+  F.byudzhet = +e.target.value;
+  el('f-byudzhet-zn').textContent = 'до ' + rub(F.byudzhet);
+  risuemLentu();
+});
+el('f-marzha').addEventListener('input', e => {
+  marzhaProc = +e.target.value;
+  el('f-marzha-zn').textContent = String(marzhaProc).replace('.',',') + ' %';
+  risuemKursy();
+  risuemLentu();
+});
+
+/* ── ГРАФА 54 · Заявка ────────────────────────────────────────── */
+/* Расчёт прикрепляется снимком: параметры и курс фиксируются в момент
+   отправки, иначе через день менеджер и клиент смотрят разные цифры. */
+function snimok(){
+  const n = otbor().length;
+  el('z-snimok').textContent = `${F.status}, ${F.gorod}, бюджет до ${rub(F.byudzhet)}. `
+    + `Подходящих лотов: ${n}. Курс ЦБ на ${DATA_KURSA.toLocaleDateString('ru-RU')} плюс `
+    + `${String(marzhaProc).replace('.',',')} %.`;
+}
+
+el('z-otpravit').addEventListener('click', () => {
+  const imya = el('z-imya').value.trim();
+  const tel  = el('z-tel').value.trim();
+  const otvet = el('z-otvet');
+  if (!imya || !tel){
+    otvet.textContent = 'Заполните имя и телефон — без них менеджеру некуда ответить.';
+    otvet.style.color = 'var(--krasnyi)';
+    return;
+  }
+  const nomer = '10702030/' + DATA_KURSA.toLocaleDateString('ru-RU').replace(/\./g,'')
+              + '/' + String(Math.floor(Math.random() * 9000) + 1000);
+  el('z-shtamp').hidden = false;
+  otvet.style.color = 'var(--tush-blek)';
+  otvet.textContent = `Заявка № ${nomer}. Менеджер перезвонит на ${tel} в течение рабочего дня `
+    + `и подтвердит расчёт по актуальному курсу. Демонстрация: заявка никуда не уходит.`;
+});
+
+zapolnit();
+el('f-byudzhet-zn').textContent = 'до ' + rub(F.byudzhet);
+risuemKursy();
+risuemLentu();
+snimok();
+
+/* Снимок обновляется вместе с любым полем отбора */
+document.querySelectorAll('#poluchatel select, #poluchatel input, #katalog select, #katalog input, #f-marzha')
+  .forEach(n => n.addEventListener('input', snimok));
+
+/* ══════════════════════════════════════════════════════════════════
+   Точка входа для автотестов. const и let не попадают в window,
+   поэтому публичная поверхность собирается явно.
+   ══════════════════════════════════════════════════════════════════ */
+window.POROG = {
+  STAVKI, GORODA, KURSY, LOTY, F, DATA_KURSA,
+  utilsbor, poshlina, raschet, komissiya, kurs, vozrast,
+  koridor, ogranichen, uchetnayaLs, poElektro, otbor, risuemLentu, ocenkaChislo,
+  rub, num,
+  get marzha(){ return marzhaProc; },
+  set marzha(v){ marzhaProc = v; }
+};
+</script>
+</body>
+</html>
